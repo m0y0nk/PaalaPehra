@@ -1,0 +1,125 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Paala Pehra (Frost Watch) - Team Netangayhu (J9JA35)
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 15
+    MemorySize: 256
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref PlotsAndAlertsTable
+        AUDIO_BUCKET: !Ref AudioBucket
+        POLLY_VOICE_ID: Kajal
+        APP_REGION: !Ref AWS::Region
+
+Resources:
+  PlotsAndAlertsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: PlotsAndAlerts
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: alertId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: alertId
+          KeyType: HASH
+
+  AudioBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  PaalaPehraApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - '*'
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+
+  FrostEvaluatorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/frost-evaluator/
+      Handler: handler.lambda_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref PlotsAndAlertsTable
+      Events:
+        ReplayApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PaalaPehraApi
+            Path: /replay
+            Method: POST
+        AfternoonFrostSchedule:
+          Type: Schedule
+          Properties:
+            Description: Daily afternoon frost evaluation (15:30 IST = 10:00 UTC)
+            Schedule: cron(0 10 * * ? *)
+            Input: '{"plotId": "plot-01", "crop": "potato", "replay": false}'
+
+  VoiceNudgeWorkerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/voice-nudge-worker/
+      Handler: handler.lambda_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref PlotsAndAlertsTable
+        - S3CrudPolicy:
+            BucketName: !Ref AudioBucket
+        - Statement:
+            - Effect: Allow
+              Action:
+                - polly:SynthesizeSpeech
+              Resource: '*'
+
+  ActionHandlerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/action-handler/
+      Handler: handler.lambda_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref PlotsAndAlertsTable
+      Events:
+        GetAlertApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PaalaPehraApi
+            Path: /alert
+            Method: GET
+        ActionApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PaalaPehraApi
+            Path: /action
+            Method: POST
+        EscalationSchedule:
+          Type: Schedule
+          Properties:
+            Description: Evening escalation check (16:30 IST = 11:00 UTC)
+            Schedule: cron(0 11 * * ? *)
+            Input: '{"action": "CHECK_ESCALATION", "alertId": "plot-01#replay-frost-night"}'
+
+Outputs:
+  ApiBaseUrl:
+    Description: HTTP API base URL for VITE_API_BASE_URL in Amplify
+    Value: !Sub 'https://${PaalaPehraApi}.execute-api.${AWS::Region}.amazonaws.com'
+  PlotsAndAlertsTableName:
+    Value: !Ref PlotsAndAlertsTable
+  AudioBucketName:
+    Value: !Ref AudioBucket
