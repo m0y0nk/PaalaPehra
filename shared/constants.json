@@ -1,0 +1,22 @@
+{
+  "crops": {
+    "potato": "आलू",
+    "mustard": "सरसों"
+  },
+  "frostRisk": ["LOW", "MEDIUM", "HIGH"],
+  "confidence": ["LOW", "MEDIUM", "HIGH"],
+  "statuses": [
+    "PENDING_VOICE",
+    "ALERT_SENT",
+    "CONFIRMED",
+    "FAMILY_ESCALATED"
+  ],
+  "modes": ["LIVE", "REPLAY"],
+  "actions": ["CONFIRM", "CHECK_ESCALATION"],
+  "envVars": {
+    "TABLE_NAME": "PlotsAndAlerts",
+    "AUDIO_BUCKET": "paala-pehra-audio-bucket",
+    "AWS_REGION": "ap-south-1",
+    "POLLY_VOICE_ID": "Kajal"
+  }
+}

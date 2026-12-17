@@ -1,0 +1,13 @@
+{
+  "alertId": "plot-01#replay-frost-night",
+  "crop": "potato",
+  "locationLabel": "Aligarh, Uttar Pradesh (Potato Belt)",
+  "minTempC": 2.9,
+  "frostRisk": "HIGH",
+  "confidence": "MEDIUM",
+  "confidenceNote": "Clear, calm night forecast near frost threshold. Estimated from forecast data—not an in-field sensor; local micro-slope, wind shelter, and in-field canopy temperature are not measured.",
+  "adviceHindi": "आज रात पाले की संभावना है। आलू की फसल में हल्की सिंचाई करें और पुष्टि के लिए डन दबाएं।",
+  "status": "ALERT_SENT",
+  "familyEscalated": false,
+  "audioUrl": ""
+}
