@@ -140,7 +140,9 @@ def evaluate_frost(weather: Dict[str, Any], crop: str = "potato") -> Dict[str, A
         )
     else:
         confidence = "MEDIUM"
-        if cloud_pct is not None and cloud_pct <= 25.0 and wind_kmh is not None and wind_kmh <= 8.0:
+        if min_temp > 6.5:
+            reasons.append("Overnight temperature is above the frost-risk threshold")
+        elif cloud_pct is not None and cloud_pct <= 25.0 and wind_kmh is not None and wind_kmh <= 8.0:
             reasons.append("Clear, calm night forecast near frost threshold")
         else:
             reasons.append("Forecast signals are consistent at regional resolution")
