@@ -1,6 +1,6 @@
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Callable, Dict, Optional
 
@@ -11,7 +11,6 @@ def _parse_event(event: Any) -> Dict[str, Any]:
     if not isinstance(event, dict):
         raise ValueError("Event payload must be a JSON object.")
 
-    # Support HTTP GET /alert?alertId=...
     http_method = (
         event.get("httpMethod")
         or event.get("requestContext", {}).get("http", {}).get("method")
@@ -28,7 +27,10 @@ def _parse_event(event: Any) -> Dict[str, Any]:
     if isinstance(body, str):
         if not body.strip():
             return {}
-        parsed = json.loads(body)
+        try:
+            parsed = json.loads(body)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Invalid JSON in request body: {exc.msg}") from exc
         if not isinstance(parsed, dict):
             raise ValueError("Request body JSON must be an object.")
         return parsed
@@ -91,6 +93,21 @@ def _default_dynamo_writer(alert_id: str, fields: Dict[str, Any]) -> Dict[str, A
     return resp.get("Attributes", {})
 
 
+def _is_overdue(item: Dict[str, Any], min_age_minutes: float, now_utc: datetime) -> bool:
+    if min_age_minutes <= 0:
+        return True
+    sent_raw = item.get("sentAtUtc")
+    if not sent_raw:
+        return True
+    try:
+        sent_dt = datetime.fromisoformat(str(sent_raw).replace("Z", "+00:00"))
+        if sent_dt.tzinfo is None:
+            sent_dt = sent_dt.replace(tzinfo=timezone.utc)
+        return (now_utc - sent_dt) >= timedelta(minutes=min_age_minutes)
+    except ValueError:
+        return True
+
+
 def handle_action(
     event: Any,
     reader: Optional[Callable[[str], Optional[Dict[str, Any]]]] = None,
@@ -113,28 +130,32 @@ def handle_action(
     if action == "GET":
         return _clean_decimals(item)
 
-    now_utc = datetime.now(timezone.utc).isoformat()
+    now_utc = datetime.now(timezone.utc)
+    now_iso = now_utc.isoformat()
     current_status = str(item.get("status") or "")
 
     if action == "CONFIRM":
-        # Idempotent: once CONFIRMED, keep confirmed state
+        # Idempotent: once CONFIRMED, preserve original confirmation timestamp
         if current_status == "CONFIRMED":
             return _clean_decimals(item)
         updates = {
             "status": "CONFIRMED",
             "familyEscalated": False,
-            "confirmedAtUtc": now_utc,
+            "confirmedAtUtc": now_iso,
         }
         write_fn = writer or _default_dynamo_writer
         updated = write_fn(alert_id, updates)
         return _clean_decimals(updated or {**item, **updates})
 
-    # CHECK_ESCALATION: only escalate if still waiting on farmer confirmation
+    # CHECK_ESCALATION: only escalate if still ALERT_SENT and overdue
     if current_status == "ALERT_SENT":
+        min_age = float(payload.get("minAgeMinutes", 0))
+        if not _is_overdue(item, min_age, now_utc):
+            return _clean_decimals(item)
         updates = {
             "status": "FAMILY_ESCALATED",
             "familyEscalated": True,
-            "escalatedAtUtc": now_utc,
+            "escalatedAtUtc": now_iso,
         }
         write_fn = writer or _default_dynamo_writer
         updated = write_fn(alert_id, updates)

@@ -1,6 +1,7 @@
 import json
 import os
 from datetime import datetime, timezone
+from decimal import Decimal
 from typing import Any, Callable, Dict, Optional
 
 CROP_HINDI = {
@@ -8,17 +9,54 @@ CROP_HINDI = {
     "mustard": "सरसों",
 }
 
+SCHEMA_KEYS = (
+    "alertId",
+    "crop",
+    "locationLabel",
+    "minTempC",
+    "frostRisk",
+    "confidence",
+    "confidenceNote",
+    "adviceHindi",
+    "status",
+    "familyEscalated",
+    "audioUrl",
+)
+
+
+def _clean_decimals(obj: Any) -> Any:
+    if isinstance(obj, Decimal):
+        return float(obj)
+    if isinstance(obj, dict):
+        return {k: _clean_decimals(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_clean_decimals(v) for v in obj]
+    return obj
+
 
 def _parse_event(event: Any) -> Dict[str, Any]:
     if event is None:
         return {}
     if not isinstance(event, dict):
         raise ValueError("Event payload must be a JSON object.")
+
+    # Support DynamoDB Streams trigger (e.g., when frost-evaluator inserts PENDING_VOICE)
+    records = event.get("Records")
+    if isinstance(records, list) and records:
+        first = records[0]
+        new_image = first.get("dynamodb", {}).get("NewImage", {})
+        alert_id = new_image.get("alertId", {}).get("S")
+        if alert_id:
+            return {"alertId": alert_id}
+
     body = event.get("body")
     if isinstance(body, str):
         if not body.strip():
             return {}
-        parsed = json.loads(body)
+        try:
+            parsed = json.loads(body)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Invalid JSON in request body: {exc.msg}") from exc
         if not isinstance(parsed, dict):
             raise ValueError("Request body JSON must be an object.")
         return parsed
@@ -32,17 +70,22 @@ def _format_http_response(status_code: int, payload: Dict[str, Any]) -> Dict[str
             "Content-Type": "application/json; charset=utf-8",
             "Access-Control-Allow-Origin": "*",
         },
-        "body": json.dumps(payload, ensure_ascii=False),
+        "body": json.dumps(_clean_decimals(payload), ensure_ascii=False),
     }
 
 
 def build_voice_script_hindi(advisory: Dict[str, Any]) -> str:
     """Build a concise Hindi voice script aligned with IMD light-irrigation guidance."""
     if advisory.get("adviceHindi"):
-        return str(advisory["adviceHindi"])
-    crop = str(advisory.get("crop") or "potato").lower()
+        return str(advisory["adviceHindi"]).strip()
+    crop = str(advisory.get("crop") or "potato").strip().lower()
     crop_hi = CROP_HINDI.get(crop, "फसल")
-    return f"आज रात पाले की संभावना है। {crop_hi} की फसल में हल्की सिंचाई करें और पुष्टि के लिए डन दबाएं।"
+    frost_risk = str(advisory.get("frostRisk") or "HIGH").strip().upper()
+    if frost_risk == "HIGH":
+        return f"आज रात पाले की संभावना है। {crop_hi} की फसल में हल्की सिंचाई करें और पुष्टि के लिए डन दबाएं।"
+    if frost_risk == "MEDIUM":
+        return f"आज रात हल्के पाले का खतरा हो सकता है। {crop_hi} की फसल पर नजर रखें और पुष्टि के लिए डन दबाएं।"
+    return f"आज रात {crop_hi} की फसल के लिए पाले का खतरा कम है। सामान्य देखभाल जारी रखें और पुष्टि के लिए डन दबाएं।"
 
 
 def _default_polly_synthesizer(text: str, alert_id: str) -> str:
@@ -52,6 +95,7 @@ def _default_polly_synthesizer(text: str, alert_id: str) -> str:
     region = os.environ.get("AWS_REGION") or os.environ.get("APP_REGION", "ap-south-1")
     voice_id = os.environ.get("POLLY_VOICE_ID", "Kajal")
     bucket = os.environ["AUDIO_BUCKET"]
+    expires_in = int(os.environ.get("PRESIGNED_URL_EXPIRES_IN", "86400"))
     safe_key = f"advisories/{alert_id.replace('#', '_')}.mp3"
 
     polly = boto3.client("polly", region_name=region)
@@ -64,10 +108,13 @@ def _default_polly_synthesizer(text: str, alert_id: str) -> str:
             LanguageCode="hi-IN",
         )
     except Exception:
+        # Fallback to standard Hindi voice if neural voice is unavailable in region
+        fallback_voice = "Aditi" if voice_id == "Kajal" else voice_id
         resp = polly.synthesize_speech(
             Text=text,
             OutputFormat="mp3",
-            VoiceId=voice_id,
+            VoiceId=fallback_voice,
+            Engine="standard",
             LanguageCode="hi-IN",
         )
 
@@ -82,7 +129,7 @@ def _default_polly_synthesizer(text: str, alert_id: str) -> str:
     return s3.generate_presigned_url(
         "get_object",
         Params={"Bucket": bucket, "Key": safe_key},
-        ExpiresIn=86400,
+        ExpiresIn=expires_in,
     )
 
 
@@ -138,7 +185,9 @@ def process_voice_nudge(
     if not advisory:
         raise ValueError(f"Advisory not found for alertId '{alert_id}'.")
 
+    advisory = _clean_decimals(advisory)
     script = build_voice_script_hindi(advisory)
+
     if synthesizer is not None:
         audio_url = synthesizer(script, alert_id)
     elif dry_run:
@@ -152,8 +201,13 @@ def process_voice_nudge(
     elif not dry_run:
         _default_dynamo_updater(alert_id, audio_url, sent_at)
 
+    advisory["adviceHindi"] = script
     advisory["audioUrl"] = audio_url
     advisory["status"] = "ALERT_SENT"
+
+    # Return exact 11-key contract if all keys are present, otherwise full advisory
+    if all(k in advisory for k in SCHEMA_KEYS):
+        return {k: advisory[k] for k in SCHEMA_KEYS}
     return advisory
 
 
