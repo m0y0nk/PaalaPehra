@@ -1,5 +1,19 @@
 import { useState, useEffect, useCallback } from 'react';
-import { getAlert, confirmAlert as apiConfirmAlert } from '../services/api';
+import {
+  IS_MOCK_MODE,
+  getAlert,
+  confirmAlert as apiConfirmAlert,
+  triggerReplay as apiTriggerReplay,
+} from '../services/api';
+
+function getSavedFarmerProfile() {
+  try {
+    const raw = localStorage.getItem('paalaPehraFarmer');
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
 
 export function useAlert() {
   const [alert, setAlert] = useState(null);
@@ -12,8 +26,29 @@ export function useAlert() {
   const loadAlert = useCallback(async () => {
     setLoading(true);
     setError(null);
+    const profile = getSavedFarmerProfile();
+    const plotId = profile.plotId || 'plot-01';
+    const alertId = `${plotId}#replay-frost-night`;
+
     try {
-      const data = await getAlert();
+      let data;
+      try {
+        data = await getAlert(alertId);
+      } catch (firstErr) {
+        if (IS_MOCK_MODE) throw firstErr;
+        // Fresh DynamoDB table: seed replay advisory via POST /replay, then wait briefly for Polly stream
+        data = await apiTriggerReplay({
+          plotId,
+          crop: profile.crop || 'potato',
+          locationLabel: profile.locationLabel,
+        });
+        await new Promise((r) => setTimeout(r, 1500));
+        try {
+          data = await getAlert(data.alertId || alertId);
+        } catch {
+          // Keep replay response if stream is still finishing
+        }
+      }
       setAlert(data);
       setConfirmSuccess(data.status === 'CONFIRMED');
     } catch (err) {

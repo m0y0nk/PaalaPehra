@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Sprout,
   ArrowRight,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react'
 
 export default function Register() {
+    const navigate = useNavigate()
     const [language, setLanguage] = useState('hi')
 const isHindi = language === 'hi'
 
@@ -121,8 +123,19 @@ const isHindi = language === 'hi'
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    console.log('Registration details:', formData)
-    alert('Registration UI working! Backend integration coming next.')
+    const normalizedCrop =
+      formData.crop === 'mustard' || formData.crop === 'potato'
+        ? formData.crop
+        : 'potato'
+    const locationParts = [formData.village, formData.district, formData.state].filter(Boolean)
+    const profile = {
+      ...formData,
+      crop: normalizedCrop,
+      plotId: 'plot-01',
+      locationLabel: locationParts.join(', ') || 'Aligarh, Uttar Pradesh',
+    }
+    localStorage.setItem('paalaPehraFarmer', JSON.stringify(profile))
+    navigate('/dashboard')
   }
 
   const inputClass =

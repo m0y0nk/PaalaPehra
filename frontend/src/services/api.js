@@ -67,12 +67,13 @@ import {
     }
   }
   
-  export async function getAlert() {
+  export async function getAlert(alertId = 'plot-01#replay-frost-night') {
     if (IS_MOCK_MODE) {
       const data = await mockGetAlert();
       return validateAlertPayload(data);
     }
-    const url = `${BASE_URL}${ENDPOINTS.getAlert}`;
+    const sep = ENDPOINTS.getAlert.includes('?') ? '&' : '?';
+    const url = `${BASE_URL}${ENDPOINTS.getAlert}${sep}alertId=${encodeURIComponent(alertId)}`;
     const data = await fetchWithTimeout(url, { method: 'GET' });
     return validateAlertPayload(data);
   }
@@ -100,5 +101,49 @@ import {
     const path = ENDPOINTS.escalation.replace('{alertId}', encodeURIComponent(alertId));
     const url = `${BASE_URL}${path}`;
     return fetchWithTimeout(url, { method: 'GET' });
+  }
+
+  export async function triggerReplay({ plotId = 'plot-01', crop = 'potato', locationLabel } = {}) {
+    if (IS_MOCK_MODE) {
+      const data = await mockGetAlert();
+      return validateAlertPayload({
+        ...data,
+        alertId: `${plotId}#replay-frost-night`,
+        crop,
+        ...(locationLabel ? { locationLabel } : {}),
+        status: 'ALERT_SENT',
+        familyEscalated: false,
+      });
+    }
+    const url = `${BASE_URL}/replay`;
+    const data = await fetchWithTimeout(url, {
+      method: 'POST',
+      body: JSON.stringify({
+        plotId,
+        crop,
+        replay: true,
+        ...(locationLabel ? { locationLabel } : {}),
+      }),
+    });
+    return validateAlertPayload(data);
+  }
+
+  export async function triggerEscalation(alertId) {
+    if (!alertId) throw new Error('alertId is required to trigger escalation.');
+    if (IS_MOCK_MODE) {
+      const data = await mockGetAlert();
+      return validateAlertPayload({
+        ...data,
+        alertId,
+        status: 'FAMILY_ESCALATED',
+        familyEscalated: true,
+      });
+    }
+    const url = `${BASE_URL}/action`;
+    const data = await fetchWithTimeout(url, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'CHECK_ESCALATION', alertId }),
+    });
+    return validateAlertPayload(data);
   }
   

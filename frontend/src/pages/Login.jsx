@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Sprout,
   ArrowRight,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react'
 
 export default function Login() {
+  const navigate = useNavigate()
   const [language, setLanguage] = useState('hi')
   const [mobile, setMobile] = useState('')
   const [password, setPassword] = useState('')
@@ -70,7 +72,14 @@ export default function Login() {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    alert(t.working)
+    const existing = localStorage.getItem('paalaPehraFarmer')
+    if (!existing) {
+      localStorage.setItem(
+        'paalaPehraFarmer',
+        JSON.stringify({ phone, plotId: 'plot-01', crop: 'potato' })
+      )
+    }
+    navigate('/dashboard')
   }
 
   const inputClass =
