@@ -1,0 +1,14 @@
+{
+  "fixtureId": "replay-frost-night",
+  "locationLabel": "Aligarh, Uttar Pradesh (Potato Belt)",
+  "latitude": 27.8974,
+  "longitude": 78.088,
+  "observedAtIst": "2023-01-18T06:00",
+  "crop": "potato",
+  "minTempC": 2.9,
+  "dewPointC": 1.0,
+  "windKmh": 7.9,
+  "cloudCoverPct": 3.0,
+  "dataSource": "OPEN_METEO_ARCHIVE",
+  "sourceNote": "Gridded historical reanalysis at 2023-01-18T06:00 IST via Open-Meteo Historical Weather API (regional grid, not an in-field sensor)."
+}
