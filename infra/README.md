@@ -4,11 +4,10 @@ This folder provisions the Paala Pehra backend using **AWS SAM** (`template.yaml
 
 ## Prerequisites
 
-- AWS CLI configured (`aws configure` or `aws login`)
-- AWS SAM CLI installed (`sam --version`)
-- Track A (`backend/frost-evaluator/`) merged into `main` (and `shared/replay_frost_night.json` copied into `backend/frost-evaluator/` before `sam build`, or packaged via SAM)
+- AWS CLI configured (`aws configure` or `aws login`) in `ap-south-1`
+- AWS SAM CLI (`brew install aws-sam-cli`)
 
-## Deploy
+## Deploy Backend (AWS SAM)
 
 ```bash
 cd infra
@@ -16,11 +15,30 @@ sam build
 sam deploy --guided
 ```
 
-Copy the `ApiBaseUrl` stack output and set `VITE_API_BASE_URL` in **AWS Amplify** environment variables for `frontend/`.
+Suggested `sam deploy --guided` answers:
+- **Stack Name**: `paala-pehra`
+- **AWS Region**: `ap-south-1`
+- **Confirm changes before deploy**: `Y`
+- **Allow SAM CLI IAM role creation**: `Y`
+- **Disable rollback**: `N`
 
-## End-to-End Smoke Test Checklist
+Copy the `ApiBaseUrl` stack output after deployment.
 
-1. Invoke `FrostEvaluatorFunction` with `{"plotId": "plot-01", "crop": "potato", "replay": true}` → verify `PENDING_VOICE` item in `PlotsAndAlerts`.
-2. Invoke `VoiceNudgeWorkerFunction` with `{"alertId": "plot-01#replay-frost-night"}` → verify MP3 in `AudioBucket` and `ALERT_SENT` in DynamoDB.
-3. Open Amplify UI → play Hindi audio → tap **Done / हो गया** → verify `CONFIRMED` in DynamoDB.
-4. Trigger `ActionHandlerFunction` with `{"action": "CHECK_ESCALATION", "alertId": "plot-01#replay-frost-night"}` on a fresh `ALERT_SENT` record → verify `familyEscalated: true` and `FAMILY_ESCALATED`.
+## Deploy Frontend (AWS Amplify)
+
+1. Connect the `m0y0nk/PaalaPehra` GitHub repo (`main` branch) in **AWS Amplify Hosting**.
+2. Set the app root / build settings to `frontend/`:
+   - Build command: `npm ci && npm run build`
+   - Output directory: `dist`
+3. Add environment variable in Amplify:
+   - `VITE_API_BASE_URL` = `<ApiBaseUrl from SAM output>`
+
+## Smoke Test (D2)
+
+```bash
+# Offline end-to-end test (no AWS required)
+python3 infra/smoke_test.py
+
+# Live deployed API smoke test
+python3 infra/smoke_test.py https://<api-id>.execute-api.ap-south-1.amazonaws.com
+```

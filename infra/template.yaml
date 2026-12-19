@@ -26,6 +26,8 @@ Resources:
       KeySchema:
         - AttributeName: alertId
           KeyType: HASH
+      StreamSpecification:
+        StreamViewType: NEW_IMAGE
 
   AudioBucket:
     Type: AWS::S3::Bucket
@@ -35,6 +37,16 @@ Resources:
         BlockPublicPolicy: true
         IgnorePublicAcls: true
         RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods:
+              - GET
+              - HEAD
+            AllowedOrigins:
+              - '*'
+            AllowedHeaders:
+              - '*'
+            MaxAge: 3600
 
   PaalaPehraApi:
     Type: AWS::Serverless::HttpApi
@@ -86,6 +98,13 @@ Resources:
               Action:
                 - polly:SynthesizeSpeech
               Resource: '*'
+      Events:
+        PendingVoiceStream:
+          Type: DynamoDB
+          Properties:
+            Stream: !GetAtt PlotsAndAlertsTable.StreamArn
+            StartingPosition: LATEST
+            BatchSize: 1
 
   ActionHandlerFunction:
     Type: AWS::Serverless::Function
@@ -102,6 +121,18 @@ Resources:
             ApiId: !Ref PaalaPehraApi
             Path: /alert
             Method: GET
+        GetAlertStatusApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PaalaPehraApi
+            Path: /alerts/{alertId}/status
+            Method: GET
+        ConfirmAlertApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PaalaPehraApi
+            Path: /alerts/{alertId}/confirm
+            Method: POST
         ActionApi:
           Type: HttpApi
           Properties:
@@ -113,7 +144,7 @@ Resources:
           Properties:
             Description: Evening escalation check (16:30 IST = 11:00 UTC)
             Schedule: cron(0 11 * * ? *)
-            Input: '{"action": "CHECK_ESCALATION", "alertId": "plot-01#replay-frost-night"}'
+            Input: '{"action": "CHECK_ESCALATION", "alertId": "plot-01#replay-frost-night", "minAgeMinutes": 45}'
 
 Outputs:
   ApiBaseUrl:

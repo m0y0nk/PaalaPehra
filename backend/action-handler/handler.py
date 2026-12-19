@@ -1,5 +1,6 @@
 import json
 import os
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Callable, Dict, Optional
@@ -11,6 +12,11 @@ def _parse_event(event: Any) -> Dict[str, Any]:
     if not isinstance(event, dict):
         raise ValueError("Event payload must be a JSON object.")
 
+    path_params = event.get("pathParameters") or {}
+    path_alert_id = path_params.get("alertId")
+    if path_alert_id:
+        path_alert_id = urllib.parse.unquote(str(path_alert_id))
+
     http_method = (
         event.get("httpMethod")
         or event.get("requestContext", {}).get("http", {}).get("method")
@@ -20,19 +26,21 @@ def _parse_event(event: Any) -> Dict[str, Any]:
         qs = event.get("queryStringParameters") or {}
         return {
             "action": "GET",
-            "alertId": qs.get("alertId", "plot-01#replay-frost-night"),
+            "alertId": path_alert_id or qs.get("alertId", "plot-01#replay-frost-night"),
         }
 
     body = event.get("body")
     if isinstance(body, str):
         if not body.strip():
-            return {}
+            return {"alertId": path_alert_id} if path_alert_id else {}
         try:
             parsed = json.loads(body)
         except json.JSONDecodeError as exc:
             raise ValueError(f"Invalid JSON in request body: {exc.msg}") from exc
         if not isinstance(parsed, dict):
             raise ValueError("Request body JSON must be an object.")
+        if path_alert_id and not parsed.get("alertId"):
+            parsed["alertId"] = path_alert_id
         return parsed
     return event
 

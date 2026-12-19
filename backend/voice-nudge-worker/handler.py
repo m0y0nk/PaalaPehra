@@ -46,6 +46,9 @@ def _parse_event(event: Any) -> Dict[str, Any]:
         first = records[0]
         new_image = first.get("dynamodb", {}).get("NewImage", {})
         alert_id = new_image.get("alertId", {}).get("S")
+        record_status = new_image.get("status", {}).get("S", "PENDING_VOICE")
+        if record_status != "PENDING_VOICE":
+            return {"_skip": True, "alertId": alert_id, "status": record_status}
         if alert_id:
             return {"alertId": alert_id}
 
@@ -166,6 +169,8 @@ def process_voice_nudge(
     updater: Optional[Callable[[str, str, str], None]] = None,
 ) -> Dict[str, Any]:
     payload = _parse_event(event)
+    if payload.get("_skip"):
+        return {"skipped": True, "alertId": payload.get("alertId"), "status": payload.get("status")}
     alert_id = str(payload.get("alertId") or "").strip()
     if not alert_id:
         raise ValueError("alertId is required.")
@@ -221,3 +226,4 @@ def lambda_handler(event: Any, context: Any = None) -> Dict[str, Any]:
     except ValueError as exc:
         err = {"error": str(exc), "status": "INVALID_INPUT"}
         return _format_http_response(400, err) if is_http else err
+
