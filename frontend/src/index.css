@@ -1,38 +1,38 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+
 @import "tailwindcss";
 
-@layer base {
-  html {
-    font-family: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
-    -webkit-tap-highlight-color: transparent;
-  }
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #173f2a;
+  background: #faf9f5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
 }
 
-@keyframes slideUp {
-  from {
-    transform: translateY(100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+* {
+  box-sizing: border-box;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+html {
+  scroll-behavior: smooth;
 }
 
-.animate-slide-up {
-  animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #faf9f5;
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.25s ease-out forwards;
+h1, h2, h3, h4 {
+  font-family: 'Outfit', sans-serif;
+}
+
+a {
+  text-decoration: none;
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
 }
