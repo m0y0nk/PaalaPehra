@@ -38,7 +38,7 @@ export default function AdvisoryCard({ adviceHindi, audioUrl, lang = 'hi' }) {
         <span>{isHi ? 'हिंदी सलाह' : 'Voice Advisory'}</span>
       </div>
 
-      <AudioPlayer audioUrl={audioUrl} lang={lang} />
+      <AudioPlayer audioUrl={audioUrl} adviceHindi={adviceHindi} lang={lang} />
 
       <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
         <p className="text-base font-semibold leading-relaxed text-slate-900 sm:text-lg">

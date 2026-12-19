@@ -42,11 +42,14 @@ export function useAlert() {
           crop: profile.crop || 'potato',
           locationLabel: profile.locationLabel,
         });
-        await new Promise((r) => setTimeout(r, 1500));
-        try {
-          data = await getAlert(data.alertId || alertId);
-        } catch {
-          // Keep replay response if stream is still finishing
+        for (let attempt = 0; attempt < 4; attempt += 1) {
+          if (data?.audioUrl && data.status !== 'PENDING_VOICE') break;
+          await new Promise((r) => setTimeout(r, 2000));
+          try {
+            data = await getAlert(data.alertId || alertId);
+          } catch {
+            // Keep replay response if stream is still finishing
+          }
         }
       }
       setAlert(data);

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Play, Pause, RotateCcw, Volume2, Loader2, AlertCircle } from 'lucide-react';
 
-export default function AudioPlayer({ audioUrl, lang = 'hi' }) {
+export default function AudioPlayer({ audioUrl, adviceHindi = '', lang = 'hi' }) {
   const isHi = lang === 'hi';
   const audioRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -10,6 +10,8 @@ export default function AudioPlayer({ audioUrl, lang = 'hi' }) {
 
   const hasValidUrl =
     typeof audioUrl === 'string' && audioUrl.trim().length > 0 && /^https?:\/\//i.test(audioUrl);
+  const canSpeakFallback =
+    typeof window !== 'undefined' && 'speechSynthesis' in window && Boolean(adviceHindi);
 
   useEffect(() => {
     setIsPlaying(false);
@@ -19,10 +21,38 @@ export default function AudioPlayer({ audioUrl, lang = 'hi' }) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
     }
-  }, [audioUrl]);
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  }, [audioUrl, adviceHindi]);
+
+  const speakFallback = () => {
+    if (!canSpeakFallback) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(adviceHindi);
+    utterance.lang = 'hi-IN';
+    utterance.rate = 0.95;
+    utterance.onend = () => setIsPlaying(false);
+    utterance.onerror = () => {
+      setIsPlaying(false);
+      setHasError(true);
+    };
+    setHasError(false);
+    setIsPlaying(true);
+    window.speechSynthesis.speak(utterance);
+  };
 
   const handleTogglePlay = async () => {
-    if (!hasValidUrl || !audioRef.current) return;
+    if (!hasValidUrl) {
+      if (isPlaying && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        setIsPlaying(false);
+        return;
+      }
+      speakFallback();
+      return;
+    }
+    if (!audioRef.current) return;
     if (isPlaying) {
       audioRef.current.pause();
       setIsPlaying(false);
@@ -34,15 +64,23 @@ export default function AudioPlayer({ audioUrl, lang = 'hi' }) {
       await audioRef.current.play();
       setIsPlaying(true);
     } catch {
-      setHasError(true);
-      setIsPlaying(false);
+      if (canSpeakFallback) {
+        speakFallback();
+      } else {
+        setHasError(true);
+        setIsPlaying(false);
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleReplay = async () => {
-    if (!hasValidUrl || !audioRef.current) return;
+    if (!hasValidUrl) {
+      speakFallback();
+      return;
+    }
+    if (!audioRef.current) return;
     audioRef.current.currentTime = 0;
     setHasError(false);
     setIsLoading(true);
@@ -50,14 +88,18 @@ export default function AudioPlayer({ audioUrl, lang = 'hi' }) {
       await audioRef.current.play();
       setIsPlaying(true);
     } catch {
-      setHasError(true);
-      setIsPlaying(false);
+      if (canSpeakFallback) {
+        speakFallback();
+      } else {
+        setHasError(true);
+        setIsPlaying(false);
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
-  if (!hasValidUrl) {
+  if (!hasValidUrl && !canSpeakFallback) {
     return (
       <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
         <AlertCircle className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
@@ -75,19 +117,21 @@ export default function AudioPlayer({ audioUrl, lang = 'hi' }) {
 
   return (
     <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-3">
-      <audio
-        ref={audioRef}
-        src={audioUrl}
-        preload="none"
-        onWaiting={() => setIsLoading(true)}
-        onCanPlay={() => setIsLoading(false)}
-        onEnded={() => setIsPlaying(false)}
-        onError={() => {
-          setIsLoading(false);
-          setIsPlaying(false);
-          setHasError(true);
-        }}
-      />
+        {hasValidUrl && (
+          <audio
+            ref={audioRef}
+            src={audioUrl}
+            preload="none"
+            onWaiting={() => setIsLoading(true)}
+            onCanPlay={() => setIsLoading(false)}
+            onEnded={() => setIsPlaying(false)}
+            onError={() => {
+              setIsLoading(false);
+              setIsPlaying(false);
+              setHasError(true);
+            }}
+          />
+        )}
 
       <div className="flex items-center gap-3">
         <button
