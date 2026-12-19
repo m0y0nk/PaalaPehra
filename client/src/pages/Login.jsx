@@ -1,11 +1,23 @@
 
 import { useState } from 'react'
-import { Sprout, ArrowRight, ArrowLeft, Phone, Lock, ShieldCheck } from 'lucide-react'
+import {
+  Sprout,
+  ArrowRight,
+  ArrowLeft,
+  Phone,
+  Lock,
+  ShieldCheck,
+  Eye,
+  EyeOff,
+  KeyRound,
+} from 'lucide-react'
 
 export default function Login() {
   const [language, setLanguage] = useState('hi')
   const [mobile, setMobile] = useState('')
   const [password, setPassword] = useState('')
+  const [rememberMe, setRememberMe] = useState(true)
+  const [showPassword, setShowPassword] = useState(false)
 
   const isHindi = language === 'hi'
 
@@ -20,11 +32,17 @@ export default function Login() {
       mobilePlaceholder: '10 अंकों का मोबाइल नंबर दर्ज करें',
       password: 'पासवर्ड',
       passwordPlaceholder: 'अपना पासवर्ड दर्ज करें',
+      remember: 'मुझे लॉगिन रखें',
+      forgot: 'पासवर्ड भूल गए?',
       submit: 'लॉगिन करें',
       noAccount: 'क्या आपका खाता नहीं है?',
       register: 'नया खाता बनाएँ',
       language: 'English',
       security: 'आपकी जानकारी सुरक्षित रखी जाती है।',
+      slogan: 'आपकी फसल, हमारी प्राथमिकता।',
+      sloganDescription: 'समय पर चेतावनी पाएं और अपनी फसल को पाले से सुरक्षित रखें।',
+      loginHeading: 'अपने खाते में लॉगिन करें',
+      working: 'लॉगिन UI तैयार है। बैकएंड जल्द जोड़ा जाएगा।',
     },
     en: {
       tagline: 'Frost Watch for Farmers',
@@ -36,19 +54,23 @@ export default function Login() {
       mobilePlaceholder: 'Enter your 10-digit mobile number',
       password: 'Password',
       passwordPlaceholder: 'Enter your password',
+      remember: 'Keep me logged in',
+      forgot: 'Forgot password?',
       submit: 'Login',
       noAccount: "Don't have an account?",
       register: 'Create account',
       language: 'हिंदी',
       security: 'Your information is kept secure.',
+      slogan: 'Your harvest, our priority.',
+      sloganDescription: 'Get timely alerts and protect your crops from frost.',
+      loginHeading: 'Login to your account',
+      working: 'Login UI is ready. Backend integration coming soon.',
     },
   }[language]
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    alert(isHindi
-      ? 'लॉगिन UI सफलतापूर्वक काम कर रहा है! जल्द ही बैकएंड जोड़ा जाएगा।'
-      : 'Login UI working! Backend integration coming next.')
+    alert(t.working)
   }
 
   const inputClass =
@@ -56,7 +78,6 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-[#faf9f5]">
-
       <header className="border-b border-[#e8e8df] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <a href="/" className="flex items-center gap-3">
@@ -79,7 +100,6 @@ export default function Login() {
       </header>
 
       <main className="mx-auto grid min-h-[calc(100vh-73px)] max-w-7xl items-center gap-12 px-6 py-12 lg:grid-cols-2">
-
         <section className="hidden lg:block">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-[#eaf1e8] px-4 py-2 text-sm font-semibold text-[#28583b]">
             <ShieldCheck size={17} />
@@ -97,20 +117,19 @@ export default function Login() {
           <div className="mt-10 rounded-2xl bg-[#edf2e9] p-8">
             <Sprout size={48} className="text-[#28583b]" />
             <p className="mt-5 text-xl font-semibold text-[#173f2a]">
-              {isHindi
-                ? 'आपकी फसल, हमारी प्राथमिकता।'
-                : 'Your harvest, our priority.'}
+              {t.slogan}
             </p>
             <p className="mt-2 text-sm leading-7 text-[#687568]">
-              {isHindi
-                ? 'समय पर चेतावनी पाएं और अपनी फसल को पाले से सुरक्षित रखें।'
-                : 'Get timely alerts and protect your crops from frost.'}
+              {t.sloganDescription}
             </p>
           </div>
         </section>
 
         <section className="mx-auto w-full max-w-md">
-          <a href="/" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-[#526458] hover:text-[#173f2a]">
+          <a
+            href="/"
+            className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-[#526458] hover:text-[#173f2a]"
+          >
             <ArrowLeft size={17} />
             {t.back}
           </a>
@@ -129,14 +148,14 @@ export default function Login() {
                 Paala Pehra
               </p>
               <h2 className="mt-2 text-2xl font-bold text-[#173f2a]">
-                {isHindi ? 'अपने खाते में लॉगिन करें' : 'Login to your account'}
+                {t.loginHeading}
               </h2>
               <p className="mt-2 text-sm leading-6 text-[#899489]">
                 {t.description}
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <label className="text-sm font-semibold text-[#344d3a]">
                   {t.mobile}
@@ -146,7 +165,7 @@ export default function Login() {
                   <input
                     type="tel"
                     value={mobile}
-                    onChange={(e) => setMobile(e.target.value)}
+                    onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))}
                     placeholder={t.mobilePlaceholder}
                     pattern="[0-9]{10}"
                     maxLength={10}
@@ -163,15 +182,43 @@ export default function Login() {
                 <div className="relative">
                   <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#899489]" />
                   <input
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={t.passwordPlaceholder}
                     minLength={6}
-                    className={`${inputClass} pl-11`}
+                    className={`${inputClass} pl-11 pr-12`}
                     required
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#899489]"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
                 </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-[#526458]">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="h-4 w-4 accent-[#28583b]"
+                  />
+                  {t.remember}
+                </label>
+
+                <a
+                  href="/forgot-password"
+                  className="inline-flex items-center gap-1 text-sm font-bold text-[#28583b] hover:underline"
+                >
+                  <KeyRound size={14} />
+                  {t.forgot}
+                </a>
               </div>
 
               <button
