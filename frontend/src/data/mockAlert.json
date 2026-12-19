@@ -1,0 +1,14 @@
+{
+    "alertId": "plot-01#replay-frost-night",
+    "crop": "potato",
+    "locationLabel": "Selected field / agro-zone",
+    "minTempC": 1.5,
+    "frostRisk": "HIGH",
+    "confidence": "MEDIUM",
+    "confidenceNote": "Clear night forecast; local field shelter & micro-slope not measured",
+    "adviceHindi": "आज रात पाले की संभावना है। आलू की फसल में हल्की सिंचाई करें और पुष्टि के लिए हो गया दबाएं।",
+    "status": "PENDING_CONFIRMATION",
+    "familyEscalated": false,
+    "audioUrl": "https://example-audio-bucket/advisory.mp3"
+  }
+  
