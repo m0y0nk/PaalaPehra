@@ -1,5 +1,5 @@
 import ForgotPassword from './pages/ForgotPassword'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { HashRouter, Routes, Route } from 'react-router-dom'
 import { useState } from 'react'
 
 import Login from './pages/Login'
@@ -12,7 +12,7 @@ function App() {
   const [language, setLanguage] = useState('hi')
 
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Routes>
         <Route
           path="/"
@@ -33,7 +33,7 @@ function App() {
 
         <Route path="/dashboard" element={<DashboardPage />} />
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   )
 }
 

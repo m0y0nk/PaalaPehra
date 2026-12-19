@@ -40,7 +40,7 @@ export default function Home({language}) {
 
           <div className="mt-9 flex flex-wrap gap-4">
             <a
-              href="/register"
+              href="#/register"
               className="flex items-center gap-3 rounded-full bg-[#173f2a] px-7 py-4 text-sm font-bold text-white shadow-lg transition hover:-translate-y-1 hover:bg-[#28583b]"
             >
               {isHindi ? 'अपने खेत को सुरक्षित करें' : 'Protect your farm'} <ArrowRight size={18} />
@@ -312,7 +312,7 @@ export default function Home({language}) {
             </p>
 
             <a
-              href="/register"
+              href="#/register"
               className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#173f2a] px-8 py-4 text-sm font-bold text-white transition hover:-translate-y-1 hover:bg-[#28583b]"
             >
               {isHindi ? 'आज ही शुरुआत करें' : 'Get started today'} <ArrowRight size={18} />

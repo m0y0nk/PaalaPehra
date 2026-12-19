@@ -80,7 +80,7 @@ export default function Login() {
     <div className="min-h-screen bg-[#faf9f5]">
       <header className="border-b border-[#e8e8df] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <a href="/" className="flex items-center gap-3">
+          <a href="#/" className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#173f2a] text-white">
               <Sprout size={24} />
             </div>
@@ -127,7 +127,7 @@ export default function Login() {
 
         <section className="mx-auto w-full max-w-md">
           <a
-            href="/"
+            href="#/"
             className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-[#526458] hover:text-[#173f2a]"
           >
             <ArrowLeft size={17} />
@@ -213,7 +213,7 @@ export default function Login() {
                 </label>
 
                 <a
-                  href="/forgot-password"
+                  href="#/forgot-password"
                   className="inline-flex items-center gap-1 text-sm font-bold text-[#28583b] hover:underline"
                 >
                   <KeyRound size={14} />
@@ -233,7 +233,7 @@ export default function Login() {
             <div className="mt-7 border-t border-[#edf0e9] pt-6 text-center">
               <p className="text-sm text-[#687568]">
                 {t.noAccount}{' '}
-                <a href="/register" className="font-bold text-[#28583b] hover:underline">
+                <a href="#/register" className="font-bold text-[#28583b] hover:underline">
                   {t.register}
                 </a>
               </p>

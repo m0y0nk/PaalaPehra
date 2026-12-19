@@ -120,7 +120,7 @@ export default function ForgotPassword() {
     <div className="min-h-screen bg-[#faf9f5]">
       <header className="border-b border-[#e8e8df] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <a href="/" className="flex items-center gap-3">
+          <a href="#/" className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#173f2a] text-white">
               <Sprout size={24} />
             </div>
@@ -142,7 +142,7 @@ export default function ForgotPassword() {
       <main className="mx-auto flex min-h-[calc(100vh-73px)] max-w-7xl items-center justify-center px-6 py-12">
         <section className="w-full max-w-md">
           <a
-            href="/login"
+            href="#/login"
             className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-[#526458] hover:text-[#173f2a]"
           >
             <ArrowLeft size={17} />
@@ -167,7 +167,7 @@ export default function ForgotPassword() {
                   {t.successDescription}
                 </p>
                 <a
-                  href="/login"
+                  href="#/login"
                   className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl bg-[#173f2a] px-6 py-4 text-sm font-bold text-white hover:bg-[#28583b]"
                 >
                   {t.goLogin}

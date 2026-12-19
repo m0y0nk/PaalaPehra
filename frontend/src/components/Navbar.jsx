@@ -14,7 +14,7 @@ export default function Navbar({ language, setLanguage }) {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-10">
 
         {/* Logo */}
-        <a href="/" className="flex items-center gap-3">
+        <a href="#/" className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#173f2a] text-white">
             <Sprout size={25} />
           </div>
@@ -54,12 +54,12 @@ export default function Navbar({ language, setLanguage }) {
             {isHindi ? 'English' : 'हिन्दी'}
           </button>
 
-          <a href="/login" className="text-sm font-semibold text-[#173f2a]">
+          <a href="#/login" className="text-sm font-semibold text-[#173f2a]">
             {isHindi ? 'लॉग इन' : 'Log in'}
           </a>
 
           <a
-            href="/register"
+            href="#/register"
             className="flex items-center gap-2 rounded-full bg-[#173f2a] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#28583b]"
           >
             {isHindi ? 'शुरू करें' : 'Get Started'}
@@ -106,13 +106,13 @@ export default function Navbar({ language, setLanguage }) {
                 {isHindi ? 'English' : 'हिन्दी'}
               </button>
 
-              <a href="/login" onClick={closeMenu} className="text-sm font-semibold text-[#173f2a]">
+              <a href="#/login" onClick={closeMenu} className="text-sm font-semibold text-[#173f2a]">
                 {isHindi ? 'लॉग इन' : 'Log in'}
               </a>
             </div>
 
             <a
-              href="/register"
+              href="#/register"
               onClick={closeMenu}
               className="flex items-center justify-center gap-2 rounded-full bg-[#173f2a] px-5 py-3 text-sm font-semibold text-white"
             >

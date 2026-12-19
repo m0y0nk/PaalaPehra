@@ -137,7 +137,7 @@ const isHindi = language === 'hi'
       {/* TOP BAR */}
       <header className="border-b border-[#e8e8df] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <a href="/" className="flex items-center gap-3">
+          <a href="#/" className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#173f2a] text-white">
               <Sprout size={24} />
             </div>
@@ -154,7 +154,7 @@ const isHindi = language === 'hi'
 >
   {isHindi ? 'English' : 'हिन्दी'}
 </button>
-          <a href="/" className="flex items-center gap-2 text-sm font-semibold text-[#526458] hover:text-[#173f2a]">
+          <a href="#/" className="flex items-center gap-2 text-sm font-semibold text-[#526458] hover:text-[#173f2a]">
             <ArrowLeft size={16} />
             {t.back}
           </a>
