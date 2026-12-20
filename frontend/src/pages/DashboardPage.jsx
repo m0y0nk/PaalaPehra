@@ -56,7 +56,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-screen flex-col bg-[#faf9f5]">
       <Header
         onOpenReplay={handleOpenReplay}
         lang={lang}
@@ -64,8 +64,8 @@ export default function DashboardPage() {
       />
 
       {loading ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-20 text-slate-600">
-          <Loader2 className="h-8 w-8 animate-spin text-sky-700" />
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-20 text-[#526458]">
+          <Loader2 className="h-8 w-8 animate-spin text-[#173f2a]" />
           <p className="text-sm font-semibold">
             {lang === 'hi' ? 'चेतावनी लोड हो रही है...' : 'Loading frost advisory...'}
           </p>
@@ -73,14 +73,14 @@ export default function DashboardPage() {
       ) : error ? (
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 py-16 text-center">
           <AlertTriangle className="h-8 w-8 text-red-700" />
-          <h2 className="mt-3 text-base font-extrabold text-slate-900">
+          <h2 className="mt-3 text-base font-extrabold text-[#173f2a]">
             {lang === 'hi' ? 'चेतावनी लोड नहीं हो सकी' : 'Unable to load advisory'}
           </h2>
-          <p className="mt-1 text-sm text-slate-600">{error}</p>
+          <p className="mt-1 text-sm text-[#526458]">{error}</p>
           <button
             type="button"
-            onClick={reload}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white"
+            onClick={() => reload({ replay: false })}
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#173f2a] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#23553b]"
           >
             <RefreshCw className="h-4 w-4" />
             {lang === 'hi' ? 'पुनः प्रयास करें' : 'Retry'}

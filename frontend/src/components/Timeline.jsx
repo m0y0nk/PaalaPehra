@@ -10,31 +10,31 @@ export default function Timeline({ steps, activeStepIndex }) {
         return (
           <li
             key={step.title}
-            className={`flex items-start gap-3 rounded-xl border p-3 transition-all duration-300 ${
+            className={`flex items-start gap-3 rounded-2xl border p-3.5 transition-all duration-300 ${
               isCurrent
-                ? 'border-sky-300 bg-sky-50 shadow-sm'
+                ? 'border-[#38734c] bg-[#edf3e9] shadow-sm'
                 : isDone
-                ? 'border-emerald-200 bg-emerald-50/50'
-                : 'border-slate-200 bg-white opacity-60'
+                ? 'border-[#dfe5dc] bg-white'
+                : 'border-[#e8e8df] bg-white/70 opacity-60'
             }`}
           >
             <div className="mt-0.5 shrink-0">
               {isDone ? (
-                <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+                <CheckCircle2 className="h-5 w-5 text-[#38734c]" aria-hidden="true" />
               ) : isCurrent ? (
-                <Clock className="h-5 w-5 text-sky-700" aria-hidden="true" />
+                <Clock className="h-5 w-5 text-[#173f2a]" aria-hidden="true" />
               ) : (
-                <Circle className="h-5 w-5 text-slate-300" aria-hidden="true" />
+                <Circle className="h-5 w-5 text-[#cbd5c8]" aria-hidden="true" />
               )}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center justify-between gap-1">
-                <p className="text-sm font-bold text-slate-900">{step.title}</p>
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                <p className="text-sm font-bold text-[#173f2a]">{step.title}</p>
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-[#819083]">
                   Step {index + 1}
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-slate-600">{step.description}</p>
+              <p className="mt-0.5 text-xs text-[#526458]">{step.description}</p>
             </div>
           </li>
         );

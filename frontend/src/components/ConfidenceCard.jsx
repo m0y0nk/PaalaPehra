@@ -21,12 +21,12 @@ export default function ConfidenceCard({ confidence, confidenceNote, lang = 'hi'
 
   return (
     <section
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+      className="rounded-2xl border border-[#dfe5dc] bg-white p-4 shadow-sm"
       aria-label={isHi ? 'अनुमान का विश्वास' : 'Forecast confidence'}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-          <Gauge className="h-4 w-4 text-sky-700" aria-hidden="true" />
+        <div className="flex items-center gap-2 text-sm font-bold text-[#173f2a]">
+          <Gauge className="h-4 w-4 text-[#38734c]" aria-hidden="true" />
           <span>{isHi ? 'अनुमान का विश्वास' : 'Forecast Confidence'}</span>
         </div>
         <span
@@ -36,12 +36,12 @@ export default function ConfidenceCard({ confidence, confidenceNote, lang = 'hi'
         </span>
       </div>
 
-      <p className="mt-2.5 text-sm leading-relaxed text-slate-700">
+      <p className="mt-2.5 text-sm leading-relaxed text-[#526458]">
         {noteText}
       </p>
 
-      <div className="mt-3 flex items-start gap-2 rounded-xl border border-sky-100 bg-sky-50/70 px-3 py-2 text-xs font-medium text-sky-900">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
+      <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#dfe5dc] bg-[#edf3e9]/70 px-3 py-2 text-xs font-medium text-[#344d3a]">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#38734c]" aria-hidden="true" />
         <span>
           {isHi
             ? 'यह मौसम पूर्वानुमान से लगाया गया अनुमान है—खेत में लगा कोई सेंसर नहीं।'

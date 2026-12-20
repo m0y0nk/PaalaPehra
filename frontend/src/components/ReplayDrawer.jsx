@@ -108,20 +108,22 @@ export default function ReplayDrawer({ open, onClose, onApplyState, onResetLive 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#173f2a]/40 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Replay Past Frost Night Demo Mode"
     >
-      <div className="animate-slide-up flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-sky-700" aria-hidden="true" />
+      <div className="animate-slide-up flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[#dfe5dc] bg-[#faf9f5] shadow-2xl sm:rounded-3xl">
+        <div className="flex items-center justify-between border-b border-[#e8e8df] bg-white px-5 py-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#edf3e9] text-[#38734c]">
+              <Sparkles className="h-5 w-5" aria-hidden="true" />
+            </div>
             <div>
-              <h2 className="text-base font-extrabold text-slate-900">
+              <h2 className="text-base font-extrabold text-[#173f2a]">
                 Replay Past Frost Night
               </h2>
-              <p className="text-[11px] font-medium text-slate-500">
+              <p className="text-[11px] font-medium text-[#819083]">
                 Simulated Demo Mode — no real backend events modified
               </p>
             </div>
@@ -129,7 +131,7 @@ export default function ReplayDrawer({ open, onClose, onApplyState, onResetLive 
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+            className="rounded-full p-2 text-[#526458] transition hover:bg-[#edf3e9] hover:text-[#173f2a]"
             aria-label="Close replay drawer"
           >
             <X className="h-5 w-5" />
@@ -137,20 +139,20 @@ export default function ReplayDrawer({ open, onClose, onApplyState, onResetLive 
         </div>
 
         <div className="overflow-y-auto px-5 py-4">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {Object.values(SCENARIOS).map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => handleSelectScenario(item.id)}
-                className={`rounded-xl border p-3 text-left transition ${
+                className={`rounded-2xl border p-3.5 text-left transition ${
                   scenarioKey === item.id
-                    ? 'border-sky-600 bg-sky-50 ring-1 ring-sky-600'
-                    : 'border-slate-200 bg-white hover:bg-slate-50'
+                    ? 'border-[#38734c] bg-[#edf3e9] ring-1 ring-[#38734c]'
+                    : 'border-[#dfe5dc] bg-white hover:bg-[#edf3e9]/40'
                 }`}
               >
-                <p className="text-xs font-extrabold text-slate-900">{item.name}</p>
-                <p className="mt-1 text-[11px] text-slate-600">{item.shortDesc}</p>
+                <p className="text-xs font-extrabold text-[#173f2a]">{item.name}</p>
+                <p className="mt-1 text-[11px] text-[#526458]">{item.shortDesc}</p>
               </button>
             ))}
           </div>
@@ -160,11 +162,11 @@ export default function ReplayDrawer({ open, onClose, onApplyState, onResetLive 
           </div>
         </div>
 
-        <div className="flex items-center gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3.5">
+        <div className="flex items-center gap-2.5 border-t border-[#e8e8df] bg-white px-5 py-3.5">
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#dfe5dc] bg-[#faf9f5] px-4 py-2.5 text-xs font-bold text-[#173f2a] transition hover:bg-[#edf3e9]"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Reset</span>
@@ -173,7 +175,7 @@ export default function ReplayDrawer({ open, onClose, onApplyState, onResetLive 
             type="button"
             onClick={handleNext}
             disabled={isLastStep}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800 disabled:opacity-50"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#173f2a] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#23553b] disabled:opacity-50"
           >
             <span>{isLastStep ? 'Scenario Complete' : 'Next Step'}</span>
             {!isLastStep && <ChevronRight className="h-4 w-4" aria-hidden="true" />}

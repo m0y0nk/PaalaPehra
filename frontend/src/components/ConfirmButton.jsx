@@ -16,10 +16,10 @@ export default function ConfirmButton({
         type="button"
         onClick={onConfirm}
         disabled={isConfirmed || confirming}
-        className={`flex w-full items-center justify-center gap-2.5 rounded-2xl px-6 py-4 text-lg font-extrabold shadow-sm transition active:scale-[0.99] ${
+        className={`flex w-full items-center justify-center gap-2.5 rounded-full px-6 py-4 text-lg font-extrabold shadow-sm transition active:scale-[0.99] ${
           isConfirmed
-            ? 'cursor-default border-2 border-emerald-600 bg-emerald-50 text-emerald-800'
-            : 'bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-70'
+            ? 'cursor-default border-2 border-[#38734c] bg-[#edf3e9] text-[#173f2a]'
+            : 'bg-[#173f2a] text-white hover:bg-[#23553b] disabled:opacity-70'
         }`}
       >
         {confirming ? (

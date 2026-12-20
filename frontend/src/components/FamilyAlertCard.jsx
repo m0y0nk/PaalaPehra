@@ -30,21 +30,21 @@ export default function FamilyAlertCard({ familyEscalated, lang = 'hi' }) {
 
   return (
     <section
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+      className="rounded-2xl border border-[#dfe5dc] bg-white p-4 shadow-sm"
       aria-label={isHi ? 'परिवार सुरक्षा स्थिति' : 'Family escalation status'}
     >
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#edf3e9] text-[#38734c]">
           <Users className="h-5 w-5" aria-hidden="true" />
         </div>
         <div>
           <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-[#173f2a]">
               {isHi ? 'परिवार सुरक्षा स्थिति' : 'Family Escalation Status'}
             </h3>
-            <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            <ShieldCheck className="h-4 w-4 text-[#38734c]" aria-hidden="true" />
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-slate-600">
+          <p className="mt-1 text-xs leading-relaxed text-[#526458]">
             {isHi
               ? 'अभी परिवार को कोई सूचना नहीं भेजी गई है। स्थिति सामान्य है।'
               : 'No family escalation has occurred. Status is normal / pending confirmation window.'}

@@ -29,8 +29,8 @@ import {
     }
     if (level === 'LOW') {
       return {
-        bg: 'bg-emerald-700 text-white',
-        border: 'border-emerald-700',
+        bg: 'bg-[#173f2a] text-white',
+        border: 'border-[#173f2a]',
         title: isHi ? 'आज रात पाले का खतरा कम है' : 'LOW FROST RISK TONIGHT',
         Icon: ShieldCheck,
       };
@@ -89,31 +89,31 @@ import {
         {/* Main crop & temperature row */}
         <div className="flex items-center justify-between gap-4 p-4 sm:p-5">
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 text-slate-900">
-              <Sprout className="h-6 w-6 shrink-0 text-emerald-700" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-[#173f2a]">
+              <Sprout className="h-6 w-6 shrink-0 text-[#38734c]" aria-hidden="true" />
               <h2 className="text-2xl font-extrabold leading-tight">
                 {isHi ? crop.hi : crop.en}
               </h2>
             </div>
   
-            <div className="mt-2.5 flex flex-col gap-1 text-xs font-semibold text-slate-600 sm:flex-row sm:items-center sm:gap-4">
+            <div className="mt-2.5 flex flex-col gap-1 text-xs font-semibold text-[#526458] sm:flex-row sm:items-center sm:gap-4">
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                <MapPin className="h-4 w-4 shrink-0 text-[#5e8b65]" aria-hidden="true" />
                 <span className="truncate">{locationText}</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CalendarDays className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                <CalendarDays className="h-4 w-4 shrink-0 text-[#5e8b65]" aria-hidden="true" />
                 <span>{advisoryDate}</span>
               </span>
             </div>
           </div>
   
-          <div className="shrink-0 rounded-xl border-2 border-sky-300 bg-sky-50 px-3.5 py-2.5 text-center">
-            <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-sky-900">
+          <div className="shrink-0 rounded-2xl border border-[#dfe5dc] bg-[#edf3e9] px-4 py-2.5 text-center">
+            <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-[#38734c]">
               <ThermometerSnowflake className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{isHi ? 'न्यूनतम तापमान' : 'Min Temp'}</span>
             </div>
-            <div className="mt-0.5 text-3xl font-extrabold tracking-tight text-slate-900">
+            <div className="mt-0.5 text-3xl font-extrabold tracking-tight text-[#173f2a]">
               {alert.minTempC !== null ? `${alert.minTempC}°C` : '—'}
             </div>
           </div>
