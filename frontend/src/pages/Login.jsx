@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { useLanguage } from '../hooks/useLanguage'
 import { useNavigate } from 'react-router-dom'
 import {
   Sprout,
@@ -15,7 +16,7 @@ import {
 
 export default function Login() {
   const navigate = useNavigate()
-  const [language, setLanguage] = useState('hi')
+  const [language, setLanguage] = useLanguage('hi')
   const [mobile, setMobile] = useState('')
   const [password, setPassword] = useState('')
   const [rememberMe, setRememberMe] = useState(true)

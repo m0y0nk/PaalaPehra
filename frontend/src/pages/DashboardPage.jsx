@@ -8,6 +8,7 @@ import ReplayDrawer from '../components/ReplayDrawer'
 import Footer from '../components/Footer'
 
 import { useAlert } from '../hooks/useAlert'
+import { useLanguage } from '../hooks/useLanguage'
 import { IS_MOCK_MODE, triggerEscalation } from '../services/api'
 import { resetMockState } from '../services/mockService'
 
@@ -24,7 +25,7 @@ export default function DashboardPage() {
   } = useAlert()
 
   const [replayOpen, setReplayOpen] = useState(false)
-  const [lang, setLang] = useState('hi')
+  const [lang, setLang] = useLanguage('hi')
 
   const handleOpenReplay = () => {
     setReplayOpen(true)

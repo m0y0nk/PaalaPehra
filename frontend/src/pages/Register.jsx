@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { useLanguage } from '../hooks/useLanguage'
 import { useNavigate } from 'react-router-dom'
 import {
   Sprout,
@@ -36,7 +37,7 @@ async function geocodeLocation(district, state) {
 
 export default function Register() {
     const navigate = useNavigate()
-    const [language, setLanguage] = useState('hi')
+    const [language, setLanguage] = useLanguage('hi')
 const isHindi = language === 'hi'
 
   const translations = {

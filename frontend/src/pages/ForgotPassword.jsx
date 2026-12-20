@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { useLanguage } from '../hooks/useLanguage'
 import {
   Sprout,
   ArrowLeft,
@@ -14,7 +15,7 @@ import {
 } from 'lucide-react'
 
 export default function ForgotPassword() {
-  const [language, setLanguage] = useState('hi')
+  const [language, setLanguage] = useLanguage('hi')
   const [step, setStep] = useState(1)
   const [mobile, setMobile] = useState('')
   const [otp, setOtp] = useState('')

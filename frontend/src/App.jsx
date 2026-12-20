@@ -1,6 +1,6 @@
 import ForgotPassword from './pages/ForgotPassword'
 import { HashRouter, Routes, Route } from 'react-router-dom'
-import { useState } from 'react'
+import { useLanguage } from './hooks/useLanguage'
 
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -9,7 +9,7 @@ import DashboardPage from './pages/DashboardPage'
 import Navbar from './components/Navbar'
 
 function App() {
-  const [language, setLanguage] = useState('hi')
+  const [language, setLanguage] = useLanguage('hi')
 
   return (
     <HashRouter>
