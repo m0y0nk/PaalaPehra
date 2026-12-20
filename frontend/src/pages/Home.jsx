@@ -344,10 +344,46 @@ export default function Home({language}) {
           </div>
 
           <div className="flex flex-wrap gap-6 text-sm font-medium text-[#607265]">
-            <a href="#home" className="hover:text-[#173f2a]">{isHindi ? 'होम' : 'Home'}</a>
-            <a href="#features" className="hover:text-[#173f2a]">{isHindi ? 'सुविधाएँ' : 'Features'}</a>
-            <a href="#how-it-works" className="hover:text-[#173f2a]">{isHindi ? 'यह कैसे काम करता है' : 'How it works'}</a>
-            <a href="#about" className="hover:text-[#173f2a]">{isHindi ? 'हमारे बारे में' : 'About'}</a>
+            <a
+              href="#home"
+              onClick={(e) => {
+                e.preventDefault()
+                document.getElementById('home')?.scrollIntoView({ behavior: 'smooth' })
+              }}
+              className="hover:text-[#173f2a]"
+            >
+              {isHindi ? 'होम' : 'Home'}
+            </a>
+            <a
+              href="#features"
+              onClick={(e) => {
+                e.preventDefault()
+                document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })
+              }}
+              className="hover:text-[#173f2a]"
+            >
+              {isHindi ? 'सुविधाएँ' : 'Features'}
+            </a>
+            <a
+              href="#how-it-works"
+              onClick={(e) => {
+                e.preventDefault()
+                document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })
+              }}
+              className="hover:text-[#173f2a]"
+            >
+              {isHindi ? 'यह कैसे काम करता है' : 'How it works'}
+            </a>
+            <a
+              href="#about"
+              onClick={(e) => {
+                e.preventDefault()
+                document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })
+              }}
+              className="hover:text-[#173f2a]"
+            >
+              {isHindi ? 'हमारे बारे में' : 'About'}
+            </a>
           </div>
 
           <p className="text-xs text-[#899489]">
