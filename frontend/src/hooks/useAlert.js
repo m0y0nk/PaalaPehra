@@ -34,6 +34,12 @@ export function useAlert() {
       let data;
       try {
         data = await getAlert(alertId);
+        // If a new farmer registered with a different crop/location for the same plotId, refresh via replay
+        const cropMismatch = profile.crop && data.crop !== profile.crop;
+        const locMismatch = profile.locationLabel && data.locationLabel !== profile.locationLabel;
+        if (!IS_MOCK_MODE && (cropMismatch || locMismatch)) {
+          throw new Error('Profile updated; refreshing advisory');
+        }
       } catch (firstErr) {
         if (IS_MOCK_MODE) throw firstErr;
         // Fresh DynamoDB table: seed replay advisory via POST /replay, then wait briefly for Polly stream
