@@ -12,6 +12,40 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 
+const LOCATION_COORDS = {
+  aligarh: { lat: 27.8974, lon: 78.088 },
+  agra: { lat: 27.1767, lon: 78.0081 },
+  mathura: { lat: 27.4924, lon: 77.6737 },
+  meerut: { lat: 28.9845, lon: 77.7064 },
+  lucknow: { lat: 26.8467, lon: 80.9462 },
+  kanpur: { lat: 26.4499, lon: 80.3319 },
+  varanasi: { lat: 25.3176, lon: 82.9739 },
+  ludhiana: { lat: 30.901, lon: 75.8573 },
+  amritsar: { lat: 31.634, lon: 74.8723 },
+  jalandhar: { lat: 31.326, lon: 75.5762 },
+  karnal: { lat: 29.6857, lon: 76.9905 },
+  hisar: { lat: 29.1492, lon: 75.7217 },
+  rohtak: { lat: 28.8955, lon: 76.6066 },
+  jaipur: { lat: 26.9124, lon: 75.7873 },
+  sikar: { lat: 27.6094, lon: 75.1398 },
+  bikaner: { lat: 28.0229, lon: 73.3119 },
+  'uttar pradesh': { lat: 27.8974, lon: 78.088 },
+  punjab: { lat: 30.901, lon: 75.8573 },
+  haryana: { lat: 29.1492, lon: 75.7217 },
+  rajasthan: { lat: 26.9124, lon: 75.7873 },
+  bihar: { lat: 25.5941, lon: 85.1376 },
+  'madhya pradesh': { lat: 23.2599, lon: 77.4126 },
+  delhi: { lat: 28.6139, lon: 77.209 },
+  uttarakhand: { lat: 30.3165, lon: 78.0322 },
+  'himachal pradesh': { lat: 31.1048, lon: 77.1734 },
+}
+
+function resolveLocationCoords(district, state) {
+  const d = (district || '').trim().toLowerCase()
+  const s = (state || '').trim().toLowerCase()
+  return LOCATION_COORDS[d] || LOCATION_COORDS[s] || LOCATION_COORDS.aligarh
+}
+
 export default function Register() {
     const navigate = useNavigate()
     const [language, setLanguage] = useState('hi')
@@ -128,10 +162,15 @@ const isHindi = language === 'hi'
       ? rawCrop
       : 'potato'
     const locationParts = [formData.village, formData.district, formData.state].filter(Boolean)
+    const digits = (formData.phone || '').replace(/\D/g, '')
+    const plotId = digits.length >= 4 ? `plot-${digits.slice(-4)}` : 'plot-01'
+    const coords = resolveLocationCoords(formData.district, formData.state)
     const profile = {
       ...formData,
       crop: normalizedCrop,
-      plotId: 'plot-01',
+      plotId,
+      lat: coords.lat,
+      lon: coords.lon,
       locationLabel: locationParts.join(', ') || 'Aligarh, Uttar Pradesh',
     }
     localStorage.setItem('paalaPehraFarmer', JSON.stringify(profile))

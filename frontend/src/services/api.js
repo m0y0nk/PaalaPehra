@@ -103,7 +103,13 @@ import {
     return fetchWithTimeout(url, { method: 'GET' });
   }
 
-  export async function triggerReplay({ plotId = 'plot-01', crop = 'potato', locationLabel } = {}) {
+  export async function triggerReplay({
+    plotId = 'plot-01',
+    crop = 'potato',
+    locationLabel,
+    lat,
+    lon,
+  } = {}) {
     if (IS_MOCK_MODE) {
       const data = await mockGetAlert();
       return validateAlertPayload({
@@ -123,6 +129,8 @@ import {
         crop,
         replay: true,
         ...(locationLabel ? { locationLabel } : {}),
+        ...(typeof lat === 'number' ? { lat } : {}),
+        ...(typeof lon === 'number' ? { lon } : {}),
       }),
     });
     return validateAlertPayload(data);

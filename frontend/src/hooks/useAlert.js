@@ -41,6 +41,8 @@ export function useAlert() {
           plotId,
           crop: profile.crop || 'potato',
           locationLabel: profile.locationLabel,
+          lat: profile.lat,
+          lon: profile.lon,
         });
         for (let attempt = 0; attempt < 4; attempt += 1) {
           if (data?.audioUrl && data.status !== 'PENDING_VOICE') break;

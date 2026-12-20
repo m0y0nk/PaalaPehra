@@ -4,6 +4,7 @@ import { Play, Pause, RotateCcw, Volume2, Loader2, AlertCircle } from 'lucide-re
 export default function AudioPlayer({ audioUrl, adviceHindi = '', lang = 'hi' }) {
   const isHi = lang === 'hi';
   const audioRef = useRef(null);
+  const usingSpeechRef = useRef(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
@@ -13,29 +14,43 @@ export default function AudioPlayer({ audioUrl, adviceHindi = '', lang = 'hi' })
   const canSpeakFallback =
     typeof window !== 'undefined' && 'speechSynthesis' in window && Boolean(adviceHindi);
 
-  useEffect(() => {
-    setIsPlaying(false);
-    setIsLoading(false);
-    setHasError(false);
+  const stopAll = () => {
+    usingSpeechRef.current = false;
     if (audioRef.current) {
       audioRef.current.pause();
-      audioRef.current.currentTime = 0;
     }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
+    }
+    setIsPlaying(false);
+  };
+
+  useEffect(() => {
+    stopAll();
+    setIsLoading(false);
+    setHasError(false);
+    if (audioRef.current) {
+      audioRef.current.currentTime = 0;
     }
   }, [audioUrl, adviceHindi]);
 
   const speakFallback = () => {
     if (!canSpeakFallback) return;
-    window.speechSynthesis.cancel();
+    stopAll();
+    usingSpeechRef.current = true;
     const utterance = new SpeechSynthesisUtterance(adviceHindi);
     utterance.lang = 'hi-IN';
     utterance.rate = 0.95;
-    utterance.onend = () => setIsPlaying(false);
-    utterance.onerror = () => {
+    utterance.onend = () => {
+      usingSpeechRef.current = false;
       setIsPlaying(false);
-      setHasError(true);
+    };
+    utterance.onerror = (event) => {
+      usingSpeechRef.current = false;
+      setIsPlaying(false);
+      if (event?.error !== 'canceled' && event?.error !== 'interrupted') {
+        setHasError(true);
+      }
     };
     setHasError(false);
     setIsPlaying(true);
@@ -43,24 +58,25 @@ export default function AudioPlayer({ audioUrl, adviceHindi = '', lang = 'hi' })
   };
 
   const handleTogglePlay = async () => {
+    const speechActive =
+      typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking;
+    const audioActive = audioRef.current && !audioRef.current.paused;
+
+    if (isPlaying || speechActive || audioActive) {
+      stopAll();
+      return;
+    }
+
     if (!hasValidUrl) {
-      if (isPlaying && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        setIsPlaying(false);
-        return;
-      }
       speakFallback();
       return;
     }
     if (!audioRef.current) return;
-    if (isPlaying) {
-      audioRef.current.pause();
-      setIsPlaying(false);
-      return;
-    }
+
     setHasError(false);
     setIsLoading(true);
     try {
+      usingSpeechRef.current = false;
       await audioRef.current.play();
       setIsPlaying(true);
     } catch {
@@ -76,6 +92,7 @@ export default function AudioPlayer({ audioUrl, adviceHindi = '', lang = 'hi' })
   };
 
   const handleReplay = async () => {
+    stopAll();
     if (!hasValidUrl) {
       speakFallback();
       return;
@@ -85,6 +102,7 @@ export default function AudioPlayer({ audioUrl, adviceHindi = '', lang = 'hi' })
     setHasError(false);
     setIsLoading(true);
     try {
+      usingSpeechRef.current = false;
       await audioRef.current.play();
       setIsPlaying(true);
     } catch {
@@ -122,6 +140,8 @@ export default function AudioPlayer({ audioUrl, adviceHindi = '', lang = 'hi' })
             ref={audioRef}
             src={audioUrl}
             preload="none"
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
             onWaiting={() => setIsLoading(true)}
             onCanPlay={() => setIsLoading(false)}
             onEnded={() => setIsPlaying(false)}

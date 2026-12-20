@@ -49,8 +49,9 @@ export default function DashboardPage() {
       return
     }
     try {
+      const plotId = alert?.alertId?.split('#')[0] || 'plot-01'
       await triggerReplay({
-        plotId: 'plot-01',
+        plotId,
         crop: alert?.crop || 'potato',
         locationLabel: alert?.locationLabel,
       })
