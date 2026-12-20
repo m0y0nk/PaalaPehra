@@ -43,13 +43,23 @@ export function useAlert() {
       } catch (firstErr) {
         if (IS_MOCK_MODE) throw firstErr;
         // Fresh DynamoDB table: seed replay advisory via POST /replay, then wait briefly for Polly stream
-        data = await apiTriggerReplay({
-          plotId,
-          crop: profile.crop || 'potato',
-          locationLabel: profile.locationLabel,
-          lat: profile.lat,
-          lon: profile.lon,
-        });
+        try {
+          data = await apiTriggerReplay({
+            plotId,
+            crop: profile.crop || 'potato',
+            locationLabel: profile.locationLabel,
+            lat: profile.lat,
+            lon: profile.lon,
+          });
+        } catch {
+          data = await apiTriggerReplay({
+            plotId,
+            crop: 'potato',
+            locationLabel: profile.locationLabel,
+            lat: profile.lat,
+            lon: profile.lon,
+          });
+        }
         for (let attempt = 0; attempt < 4; attempt += 1) {
           if (data?.audioUrl && data.status !== 'PENDING_VOICE') break;
           await new Promise((r) => setTimeout(r, 2000));
