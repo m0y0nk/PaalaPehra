@@ -123,10 +123,10 @@ const isHindi = language === 'hi'
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    const normalizedCrop =
-      formData.crop === 'mustard' || formData.crop === 'potato'
-        ? formData.crop
-        : 'potato'
+    const rawCrop = (formData.crop || '').trim().toLowerCase()
+    const normalizedCrop = ['potato', 'mustard', 'wheat', 'peas', 'other'].includes(rawCrop)
+      ? rawCrop
+      : 'potato'
     const locationParts = [formData.village, formData.district, formData.state].filter(Boolean)
     const profile = {
       ...formData,

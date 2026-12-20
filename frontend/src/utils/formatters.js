@@ -9,6 +9,21 @@ export const CROP_MAP = {
       hi: 'सरसों',
       label: 'सरसों / Mustard',
     },
+    wheat: {
+      en: 'Wheat',
+      hi: 'गेहूं',
+      label: 'गेहूं / Wheat',
+    },
+    peas: {
+      en: 'Peas',
+      hi: 'मटर',
+      label: 'मटर / Peas',
+    },
+    other: {
+      en: 'Other Crop',
+      hi: 'अन्य फसल',
+      label: 'अन्य फसल / Other Crop',
+    },
   };
   
   export function getCropDisplay(crop) {

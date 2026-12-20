@@ -7,6 +7,9 @@ from typing import Any, Callable, Dict, Optional
 CROP_HINDI = {
     "potato": "आलू",
     "mustard": "सरसों",
+    "wheat": "गेहूं",
+    "peas": "मटर",
+    "other": "फसल",
 }
 
 SCHEMA_KEYS = (

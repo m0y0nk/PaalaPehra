@@ -127,14 +127,14 @@ def main() -> None:
         _matches_schema_types(http_body, schema_example)
         assert http_body["alertId"] == "plot-03#replay-frost-night"
 
-        direct_err = lambda_handler({"plotId": "plot-01", "crop": "wheat", "replay": True})
+        direct_err = lambda_handler({"plotId": "plot-01", "crop": "sugarcane", "replay": True})
         assert direct_err["status"] == "INVALID_INPUT"
 
         http_err = lambda_handler(
             {
                 "httpMethod": "POST",
                 "requestContext": {},
-                "body": json.dumps({"plotId": "plot-01", "crop": "wheat", "replay": True}),
+                "body": json.dumps({"plotId": "plot-01", "crop": "sugarcane", "replay": True}),
             }
         )
         assert http_err["statusCode"] == 400

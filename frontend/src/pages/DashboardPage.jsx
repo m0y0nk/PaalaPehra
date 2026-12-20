@@ -8,6 +8,7 @@ import ReplayDrawer from '../components/ReplayDrawer'
 import Footer from '../components/Footer'
 
 import { useAlert } from '../hooks/useAlert'
+import { IS_MOCK_MODE, triggerEscalation, triggerReplay } from '../services/api'
 import { resetMockState } from '../services/mockService'
 
 export default function DashboardPage() {
@@ -25,12 +26,37 @@ export default function DashboardPage() {
   const [replayOpen, setReplayOpen] = useState(false)
   const [lang, setLang] = useState('hi')
 
-  const handleApplyReplayState = (patch) => {
+  const handleApplyReplayState = async (patch) => {
     setAlert((prev) => (prev ? { ...prev, ...patch } : prev))
+    if (!IS_MOCK_MODE && alert?.alertId) {
+      try {
+        if (patch.status === 'FAMILY_ESCALATED') {
+          const updated = await triggerEscalation(alert.alertId)
+          setAlert(updated)
+        } else if (patch.status === 'CONFIRMED') {
+          await confirmAlert()
+        }
+      } catch (err) {
+        console.warn('Live replay step sync failed:', err)
+      }
+    }
   }
 
-  const handleResetReplay = () => {
-    resetMockState(alert?.alertId)
+  const handleResetReplay = async () => {
+    if (IS_MOCK_MODE) {
+      resetMockState(alert?.alertId)
+      reload()
+      return
+    }
+    try {
+      await triggerReplay({
+        plotId: 'plot-01',
+        crop: alert?.crop || 'potato',
+        locationLabel: alert?.locationLabel,
+      })
+    } catch (err) {
+      console.warn('Live replay reset failed:', err)
+    }
     reload()
   }
 

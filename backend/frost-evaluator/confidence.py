@@ -9,6 +9,9 @@ BASE_CAVEAT = (
 CROP_HINDI = {
     "potato": "आलू",
     "mustard": "सरसों",
+    "wheat": "गेहूं",
+    "peas": "मटर",
+    "other": "फसल",
 }
 
 
@@ -16,12 +19,12 @@ def normalize_crop(crop: Optional[str]) -> str:
     if crop is None:
         return "potato"
     if not isinstance(crop, str):
-        raise ValueError(f"Unsupported crop '{crop}'. Expected 'potato' or 'mustard'.")
+        raise ValueError(f"Unsupported crop '{crop}'. Expected one of: {', '.join(CROP_HINDI)}.")
     value = crop.strip().lower()
     if value == "":
         return "potato"
     if value not in CROP_HINDI:
-        raise ValueError(f"Unsupported crop '{crop}'. Expected 'potato' or 'mustard'.")
+        raise ValueError(f"Unsupported crop '{crop}'. Expected one of: {', '.join(CROP_HINDI)}.")
     return value
 
 
