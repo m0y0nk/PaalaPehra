@@ -1,26 +1,32 @@
 import { MessageSquareText } from 'lucide-react';
 import AudioPlayer from './AudioPlayer';
 
+const HINDI_TO_EN_CROP = {
+  'आलू': 'potato',
+  'सरसों': 'mustard',
+  'गेहूं': 'wheat',
+  'गेहूँ': 'wheat',
+  'मटर': 'peas',
+  'फसल': 'crop',
+};
+
 function getLocalizedAdvice(adviceHindi, isHi) {
   if (isHi || !adviceHindi) return adviceHindi;
 
   const text = adviceHindi.trim();
+  const matchedEntry = Object.entries(HINDI_TO_EN_CROP).find(([hi]) => text.includes(hi));
+  const cropEn = matchedEntry ? matchedEntry[1] : 'crop';
 
-  if (
-    text ===
-    'आज रात पाले की संभावना है। आलू की फसल में हल्की सिंचाई करें और पुष्टि के लिए हो गया दबाएं।'
-  ) {
-    return 'Frost is likely tonight. Please apply light irrigation to your potato crop this evening and tap Done to confirm.';
+  if (text.includes('हल्की सिंचाई करें')) {
+    return `Frost is likely tonight. Please apply light irrigation to your ${cropEn} crop this evening and tap Done to confirm.`;
+  }
+  if (text.includes('हल्के पाले का खतरा')) {
+    return `Mild frost risk is possible tonight. Please monitor your ${cropEn} crop and tap Done to confirm.`;
+  }
+  if (text.includes('पाले का खतरा कम है')) {
+    return `Frost risk is low for your ${cropEn} crop tonight. Continue normal care and tap Done to confirm.`;
   }
 
-  if (
-    text ===
-    'आज रात पाले की संभावना है। सरसों की फसल में हल्की सिंचाई करें और पुष्टि के लिए हो गया दबाएं।'
-  ) {
-    return 'Frost is likely tonight. Please apply light irrigation to your mustard crop this evening and tap Done to confirm.';
-  }
-
-  // Fallback if backend sends a custom dynamic Hindi message
   return adviceHindi;
 }
 

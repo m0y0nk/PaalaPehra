@@ -1,5 +1,6 @@
 import {
     mockGetAlert,
+    mockGetLiveAlert,
     mockConfirmAlert,
     mockGetEscalationStatus,
   } from './mockService';
@@ -106,11 +107,16 @@ import {
   export async function triggerReplay({
     plotId = 'plot-01',
     crop = 'potato',
+    replay = true,
     locationLabel,
     lat,
     lon,
   } = {}) {
     if (IS_MOCK_MODE) {
+      if (!replay) {
+        const liveData = await mockGetLiveAlert({ plotId, crop, locationLabel, lat, lon });
+        return validateAlertPayload(liveData);
+      }
       const data = await mockGetAlert();
       return validateAlertPayload({
         ...data,
@@ -127,7 +133,7 @@ import {
       body: JSON.stringify({
         plotId,
         crop,
-        replay: true,
+        replay,
         ...(locationLabel ? { locationLabel } : {}),
         ...(typeof lat === 'number' ? { lat } : {}),
         ...(typeof lon === 'number' ? { lon } : {}),

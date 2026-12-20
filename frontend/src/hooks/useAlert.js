@@ -23,53 +23,47 @@ export function useAlert() {
   const [confirmError, setConfirmError] = useState(null);
   const [confirmSuccess, setConfirmSuccess] = useState(false);
 
-  const loadAlert = useCallback(async () => {
+  const loadAlert = useCallback(async ({ replay = false } = {}) => {
     setLoading(true);
     setError(null);
     const profile = getSavedFarmerProfile();
     const plotId = profile.plotId || 'plot-01';
-    const alertId = `${plotId}#replay-frost-night`;
+    const crop = profile.crop || 'potato';
 
     try {
       let data;
       try {
-        data = await getAlert(alertId);
-        // If a new farmer registered with a different crop/location for the same plotId, refresh via replay
-        const cropMismatch = profile.crop && data.crop !== profile.crop;
-        const locMismatch = profile.locationLabel && data.locationLabel !== profile.locationLabel;
-        if (!IS_MOCK_MODE && (cropMismatch || locMismatch)) {
-          throw new Error('Profile updated; refreshing advisory');
-        }
-      } catch (firstErr) {
-        if (IS_MOCK_MODE) throw firstErr;
-        // Fresh DynamoDB table: seed replay advisory via POST /replay, then wait briefly for Polly stream
-        try {
-          data = await apiTriggerReplay({
-            plotId,
-            crop: profile.crop || 'potato',
-            locationLabel: profile.locationLabel,
-            lat: profile.lat,
-            lon: profile.lon,
-          });
-        } catch {
-          data = await apiTriggerReplay({
-            plotId,
-            crop: 'potato',
-            locationLabel: profile.locationLabel,
-            lat: profile.lat,
-            lon: profile.lon,
-          });
-        }
+        data = await apiTriggerReplay({
+          plotId,
+          crop,
+          replay,
+          locationLabel: profile.locationLabel,
+          lat: profile.lat,
+          lon: profile.lon,
+        });
+      } catch {
+        data = await apiTriggerReplay({
+          plotId,
+          crop: 'potato',
+          replay,
+          locationLabel: profile.locationLabel,
+          lat: profile.lat,
+          lon: profile.lon,
+        });
+      }
+
+      if (!IS_MOCK_MODE) {
         for (let attempt = 0; attempt < 4; attempt += 1) {
           if (data?.audioUrl && data.status !== 'PENDING_VOICE') break;
           await new Promise((r) => setTimeout(r, 2000));
           try {
-            data = await getAlert(data.alertId || alertId);
+            data = await getAlert(data.alertId);
           } catch {
-            // Keep replay response if stream is still finishing
+            // Keep response if stream is still finishing
           }
         }
       }
+
       setAlert(data);
       setConfirmSuccess(data.status === 'CONFIRMED');
     } catch (err) {
@@ -80,7 +74,7 @@ export function useAlert() {
   }, []);
 
   useEffect(() => {
-    loadAlert();
+    loadAlert({ replay: false });
   }, [loadAlert]);
 
   const handleConfirm = useCallback(async () => {
