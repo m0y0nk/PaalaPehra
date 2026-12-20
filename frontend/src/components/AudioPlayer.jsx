@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Play, Pause, RotateCcw, Volume2, Loader2, AlertCircle } from 'lucide-react';
 
-export default function AudioPlayer({ audioUrl, adviceHindi = '', lang = 'hi' }) {
+export default function AudioPlayer({
+  audioUrl,
+  adviceHindi = '',
+  adviceEnglish = '',
+  lang = 'hi',
+}) {
   const isHi = lang === 'hi';
   const audioRef = useRef(null);
   const usingSpeechRef = useRef(false);
@@ -10,9 +15,13 @@ export default function AudioPlayer({ audioUrl, adviceHindi = '', lang = 'hi' })
   const [hasError, setHasError] = useState(false);
 
   const hasValidUrl =
-    typeof audioUrl === 'string' && audioUrl.trim().length > 0 && /^https?:\/\//i.test(audioUrl);
+    isHi &&
+    typeof audioUrl === 'string' &&
+    audioUrl.trim().length > 0 &&
+    /^https?:\/\//i.test(audioUrl);
+  const speechText = isHi ? adviceHindi : adviceEnglish || adviceHindi;
   const canSpeakFallback =
-    typeof window !== 'undefined' && 'speechSynthesis' in window && Boolean(adviceHindi);
+    typeof window !== 'undefined' && 'speechSynthesis' in window && Boolean(speechText);
 
   const stopAll = () => {
     usingSpeechRef.current = false;
@@ -32,14 +41,14 @@ export default function AudioPlayer({ audioUrl, adviceHindi = '', lang = 'hi' })
     if (audioRef.current) {
       audioRef.current.currentTime = 0;
     }
-  }, [audioUrl, adviceHindi]);
+  }, [audioUrl, adviceHindi, adviceEnglish, lang]);
 
   const speakFallback = () => {
     if (!canSpeakFallback) return;
     stopAll();
     usingSpeechRef.current = true;
-    const utterance = new SpeechSynthesisUtterance(adviceHindi);
-    utterance.lang = 'hi-IN';
+    const utterance = new SpeechSynthesisUtterance(speechText);
+    utterance.lang = isHi ? 'hi-IN' : 'en-IN';
     utterance.rate = 0.95;
     utterance.onend = () => {
       usingSpeechRef.current = false;
@@ -207,7 +216,7 @@ export default function AudioPlayer({ audioUrl, adviceHindi = '', lang = 'hi' })
               : 'Playing...'
             : isHi
             ? 'हिंदी आवाज़ (Amazon Polly)'
-            : 'Hindi Voice Note (Amazon Polly)'}
+            : 'English Voice Note'}
         </span>
         {hasError && (
           <span className="font-bold text-red-700">
