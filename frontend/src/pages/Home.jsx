@@ -48,6 +48,10 @@ export default function Home({language}) {
 
             <a
               href="#how-it-works"
+              onClick={(e) => {
+                e.preventDefault()
+                document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })
+              }}
               className="flex items-center gap-2 rounded-full border border-[#d9dfd5] px-7 py-4 text-sm font-bold text-[#294d35] hover:bg-[#edf3e9]"
             >
               {isHindi ? 'जानें यह कैसे काम करता है' : 'Discover how it works'}

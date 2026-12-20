@@ -9,6 +9,15 @@ export default function Navbar({ language, setLanguage }) {
 
   const closeMenu = () => setMenuOpen(false)
 
+  const scrollToSection = (id) => (e) => {
+    e.preventDefault()
+    closeMenu()
+    const el = document.getElementById(id)
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
+
   return (
     <nav className="sticky top-0 z-50 border-b border-[#e8e8df] bg-[#faf9f5]/95 backdrop-blur-lg">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-10">
@@ -31,16 +40,16 @@ export default function Navbar({ language, setLanguage }) {
 
         {/* Desktop Navigation */}
         <div className="hidden items-center gap-8 md:flex">
-          <a href="#home" className="text-sm font-medium text-[#526458] hover:text-[#173f2a]">
+          <a href="#home" onClick={scrollToSection('home')} className="text-sm font-medium text-[#526458] hover:text-[#173f2a]">
             {isHindi ? 'होम' : 'Home'}
           </a>
-          <a href="#features" className="text-sm font-medium text-[#526458] hover:text-[#173f2a]">
+          <a href="#features" onClick={scrollToSection('features')} className="text-sm font-medium text-[#526458] hover:text-[#173f2a]">
             {isHindi ? 'विशेषताएँ' : 'Features'}
           </a>
-          <a href="#how-it-works" className="text-sm font-medium text-[#526458] hover:text-[#173f2a]">
+          <a href="#how-it-works" onClick={scrollToSection('how-it-works')} className="text-sm font-medium text-[#526458] hover:text-[#173f2a]">
             {isHindi ? 'यह कैसे काम करता है' : 'How it works'}
           </a>
-          <a href="#about" className="text-sm font-medium text-[#526458] hover:text-[#173f2a]">
+          <a href="#about" onClick={scrollToSection('about')} className="text-sm font-medium text-[#526458] hover:text-[#173f2a]">
             {isHindi ? 'हमारे बारे में' : 'About'}
           </a>
         </div>
@@ -82,19 +91,19 @@ export default function Navbar({ language, setLanguage }) {
         <div className="border-t border-[#e8e8df] bg-[#faf9f5] px-6 py-5 md:hidden">
           <div className="flex flex-col gap-5">
 
-            <a href="#home" onClick={closeMenu} className="font-medium text-[#526458]">
+            <a href="#home" onClick={scrollToSection('home')} className="font-medium text-[#526458]">
               {isHindi ? 'होम' : 'Home'}
             </a>
 
-            <a href="#features" onClick={closeMenu} className="font-medium text-[#526458]">
+            <a href="#features" onClick={scrollToSection('features')} className="font-medium text-[#526458]">
               {isHindi ? 'विशेषताएँ' : 'Features'}
             </a>
 
-            <a href="#how-it-works" onClick={closeMenu} className="font-medium text-[#526458]">
+            <a href="#how-it-works" onClick={scrollToSection('how-it-works')} className="font-medium text-[#526458]">
               {isHindi ? 'यह कैसे काम करता है' : 'How it works'}
             </a>
 
-            <a href="#about" onClick={closeMenu} className="font-medium text-[#526458]">
+            <a href="#about" onClick={scrollToSection('about')} className="font-medium text-[#526458]">
               {isHindi ? 'हमारे बारे में' : 'About'}
             </a>
 
