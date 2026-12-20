@@ -76,7 +76,7 @@ export default function Login() {
     if (!existing) {
       localStorage.setItem(
         'paalaPehraFarmer',
-        JSON.stringify({ phone, plotId: 'plot-01', crop: 'potato' })
+        JSON.stringify({ phone: mobile, plotId: 'plot-01', crop: 'potato' })
       )
     }
     navigate('/dashboard')
