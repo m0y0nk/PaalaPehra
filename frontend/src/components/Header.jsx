@@ -1,4 +1,4 @@
-import { Snowflake, PlayCircle } from 'lucide-react';
+import { Sprout, PlayCircle } from 'lucide-react';
 import { IS_MOCK_MODE } from '../services/api';
 
 export default function Header({ onOpenReplay, lang, onToggleLang }) {
@@ -8,8 +8,8 @@ export default function Header({ onOpenReplay, lang, onToggleLang }) {
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-sky-300 shadow-sm">
-            <Snowflake className="h-5 w-5" aria-hidden="true" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#173f2a] text-white shadow-sm">
+            <Sprout className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
