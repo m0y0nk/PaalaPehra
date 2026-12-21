@@ -216,3 +216,5 @@ Acknowledgements:
 - **Open-Meteo** for free, open-access weather forecast and geocoding APIs.
 - **India Meteorological Department (IMD)** frost-mitigation guidance on light evening irrigation.
 - **AWS Builder Center** for hosting Winter Hacks 2026 and providing serverless tooling.
+
+Working: https://www.youtube.com/watch?v=NHg-McWPgQ8
